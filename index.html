@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Frontend 8-Dars: Soft Skills va Jamoa</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@300;400;600;700&family=Nunito:wght@400;700;900&family=Fira+Code:wght@400;700&display=swap');
+    
+    body { font-family: 'Nunito', sans-serif; overflow: hidden; margin: 0; color: #2d3436; }
+    
+    /* --- BACKGROUND --- */
+    .animated-bg {
+      background-color: #6c5ce7;
+      background-image: 
+      radial-gradient(#a29bfe 1px, transparent 1px),
+      linear-gradient(to bottom right, #6c5ce7, #a29bfe);
+      background-size: 30px 30px, cover;
+      height: 100vh;
+      width: 100vw;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      position: relative;
+    }
+    
+    .floating-icon {
+      position: absolute;
+      color: rgba(255, 255, 255, 0.15);
+      font-size: 2rem;
+      animation: float 8s ease-in-out infinite;
+      z-index: 0;
+    }
+    @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-20px); } }
+    
+    /* --- SLIDE CARD --- */
+    .slide-card {
+      background: rgba(255, 255, 255, 0.95);
+      border-radius: 20px;
+      width: 95%; height: 90%;
+      box-shadow: 0 0 50px rgba(108, 92, 231, 0.2);
+      padding: 20px;
+      display: none;
+      flex-direction: column;
+      border: 4px solid #6c5ce7;
+      overflow-y: auto;
+      position: relative;
+      z-index: 10;
+    }
+    @media (min-width: 768px) { .slide-card { border-radius: 30px; width: 90%; height: 85%; padding: 40px; } }
+    .slide-card.active { display: flex; animation: zoomIn 0.5s; }
+    
+    /* --- TYPOGRAPHY --- */
+    h1 { font-family: 'Fredoka', sans-serif; }
+    .code-font { font-family: 'Fira Code', monospace; }
+    
+    /* --- INTERACTIVE CARDS --- */
+    .tag-card {
+      background: #f3e5f5; border: 2px solid #e1bee7; border-radius: 12px; padding: 20px;
+      transition: all 0.3s; cursor: pointer; text-align: center; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    }
+    .tag-card:hover { transform: translateY(-5px); border-color: #6c5ce7; box-shadow: 0 10px 20px rgba(108, 92, 231, 0.2); background: white; }
+    
+    /* --- BUTTONS --- */
+    .nav-btn {
+      position: absolute; bottom: 20px; padding: 10px 20px; border-radius: 50px; font-weight: bold; border: none; cursor: pointer; transition: all 0.3s; z-index: 20; box-shadow: 0 5px 15px rgba(0,0,0,0.5);
+    }
+    .prev-btn { left: 20px; background: #2d3436; color: #b2bec3; }
+    .prev-btn:hover { background: #636e72; }
+    .next-btn { right: 20px; background: #6c5ce7; color: white; }
+    .next-btn:hover { background: #a29bfe; transform: scale(1.05); }
+    
+    /* --- LOGO --- */
+    .logo { position: fixed; top: 45px; left: 20px; width: 60px; z-index: 50; }
+    @media (min-width: 768px) { .logo { width: 120px; top: 85px; left: 95px; } }
+    
+    /* --- MODAL --- */
+    #infoModal {
+      position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85);
+      display: none; justify-content: center; align-items: center; z-index: 1000; backdrop-filter: blur(8px);
+    }
+    .modal-content {
+      background: white; padding: 30px; border-radius: 20px; max-width: 600px; width: 90%;
+      text-align: center; position: relative; animation: rubberBand 0.5s; box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+    }
+    .close-modal { position: absolute; top: 15px; right: 20px; font-size: 35px; cursor: pointer; color: #555; transition: 0.2s; }
+    .close-modal:hover { color: #6c5ce7; transform: scale(1.2); }
+    #modalImg { max-height: 50vh; object-fit: contain; margin-top: 15px; border-radius: 10px; }
+    
+    /* --- PROGRESS BAR --- */
+    .progress-container { position: absolute; top: 0; left: 0; width: 100%; height: 6px; background: rgba(255,255,255,0.1); z-index: 20; }
+    .progress-bar { height: 100%; background: #a29bfe; width: 0%; transition: width 0.5s; }
+    
+    /* --- TEAMWORK GAME --- */
+    .team-game-area {
+      display: flex; gap: 20px; justify-content: center; margin-top: 20px; flex-wrap: wrap;
+    }
+    .game-card {
+      width: 120px; height: 120px; background: #dfe6e9; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 3rem; cursor: pointer; transition: 0.3s;
+    }
+    .game-card.selected { background: #ffeaa7; transform: scale(1.1); border: 4px solid #fdcb6e; }
+    .game-card.matched { background: #55efc4; border: 4px solid #00b894; cursor: default; transform: scale(1); }
+    
+  </style>
+</head>
+<body>
+  
+  <div class="animated-bg">
+    <div class="progress-container"><div class="progress-bar"></div></div>
+    
+    <!-- Floating Icons -->
+    <i class="fas fa-users floating-icon" style="top: 10%; left: 10%; animation-duration: 8s;"></i>
+    <i class="fas fa-comments floating-icon" style="top: 20%; right: 20%; animation-duration: 12s;"></i>
+    <i class="fas fa-handshake floating-icon" style="bottom: 15%; left: 15%; animation-duration: 10s;"></i>
+    <i class="fas fa-lightbulb floating-icon" style="bottom: 10%; right: 10%; animation-duration: 15s;"></i>
+    
+    <!-- LOGO -->
+    <img src="logo.png" alt="PDP Junior" class="logo animate__animated animate__fadeInLeft">
+    
+    <!-- MODAL -->
+    <div id="infoModal" onclick="closeModal()">
+      <div class="modal-content" onclick="event.stopPropagation()">
+        <span class="close-modal" onclick="closeModal()">&times;</span>
+        <h2 id="modalTitle" class="text-3xl font-bold mb-4 text-[#6c5ce7]"></h2>
+        <p id="modalDesc" class="text-lg text-gray-600 mb-4"></p>
+        <img id="modalImg" src="" class="mx-auto rounded-lg shadow-md hidden">
+      </div>
+    </div>
+    
+    <!-- 1. KIRISH -->
+    <div class="slide-card active" id="slide1">
+      <div class="flex flex-col items-center justify-center h-full text-center py-10">
+        <div class="bg-purple-100 p-8 rounded-full mb-6 animate__animated animate__bounce animate__infinite">
+          <i class="fas fa-user-friends text-8xl text-[#6c5ce7]"></i>
+        </div>
+        <h1 class="text-4xl md:text-7xl font-black mb-4 text-[#2d3436]">JAMOA VA <span class="text-[#6c5ce7]">MULOQOT</span> 🗣️</h1>
+        <h2 class="text-xl md:text-3xl text-gray-500 font-bold animate__animated animate__fadeInUp animate__delay-1s">8-Dars: Soft Skills</h2>
+        <button onclick="changeSlide(1)" class="mt-10 bg-[#6c5ce7] text-white text-lg md:text-xl px-10 py-4 rounded-full font-bold shadow-xl hover:bg-[#a29bfe] transition transform hover:scale-110 animate__animated animate__bounceIn animate__delay-2s">
+          Boshladik! 🚀
+        </button>
+      </div>
+    </div>
+    
+    <!-- 2. BILASIZMI? -->
+    <div class="slide-card" id="slide2">
+      <h1 class="text-3xl md:text-6xl font-black text-center mb-8 text-yellow-500">BILASIZMI? 🤯</h1>
+      <div class="flex flex-col items-center justify-center h-full pb-10">
+        <div class="bg-white p-6 md:p-8 rounded-full shadow-2xl mb-6 border-4 border-yellow-400 animate__animated animate__tada">
+          <i class="fas fa-brain text-6xl md:text-7xl text-purple-600"></i>
+        </div>
+        <div class="bg-gray-100 p-6 md:p-8 rounded-3xl border-l-8 border-yellow-400 max-w-4xl text-center shadow-md">
+          <p class="text-xl md:text-2xl font-bold text-gray-700">
+            Dunyodagi eng zo'r dasturchilar... <br>
+            <span class="text-3xl md:text-4xl text-[#6c5ce7] font-black block my-3">FAQAT KOD YOZISHNI BILMAYDI!</span>
+          </p>
+          <p class="text-gray-600 mt-4 text-base md:text-lg">
+            Ular <strong>Jamoada ishlashni</strong> va <strong>Chiroyli gapirishni</strong> (Soft Skills) juda yaxshi bilishadi. Busiz katta loyiha qilib bo'lmaydi!
+          </p>
+        </div>
+      </div>
+    </div>
+    
+    <!-- 3. SOFT SKILLS NIMA? -->
+    <div class="slide-card" id="slide3">
+      <h1 class="text-3xl md:text-5xl font-bold text-center mb-8 text-indigo-600">SOFT SKILLS NIMA? 🤔</h1>
+      <p class="text-center text-gray-500 mb-8 text-lg">Yumshoq Ko'nikmalar - bu insoniylik qobiliyati.</p>
+      
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-8 h-full pb-20 overflow-y-auto px-4">
+        <!-- Hard Skills -->
+        <div class="bg-gray-100 p-6 rounded-2xl border-t-8 border-gray-400 shadow-lg text-center opacity-80">
+          <h3 class="text-2xl font-bold text-gray-600 mb-4 flex items-center justify-center"><i class="fas fa-laptop-code mr-2"></i> HARD SKILLS</h3>
+          <p class="mb-4 font-semibold text-gray-500">Texnik Bilimlar</p>
+          <ul class="text-sm text-gray-600 list-disc list-inside text-left ml-4 space-y-2">
+            <li>HTML, CSS kodlarini yozish</li>
+            <li>Kompyuterni tushunish</li>
+            <li>Matematika</li>
+          </ul>
+          <p class="text-sm text-gray-400 mt-4 font-bold">Bu faqat 50% muvaffaqiyat.</p>
+        </div>
+        
+        <!-- Soft Skills -->
+        <div class="bg-green-50 p-6 rounded-2xl border-t-8 border-green-500 shadow-lg text-center transform scale-105">
+          <h3 class="text-2xl font-bold text-green-600 mb-4 flex items-center justify-center"><i class="fas fa-smile mr-2"></i> SOFT SKILLS</h3>
+          <p class="mb-4 font-semibold text-gray-600">Insoniy Bilimlar</p>
+          <ul class="text-sm text-gray-600 list-disc list-inside text-left ml-4 space-y-2">
+            <li>Chiroyli gapirish</li>
+            <li>Jamoada ishlash</li>
+            <li>Vaqtni to'g'ri taqsimlash</li>
+          </ul>
+          <p class="text-sm text-green-600 mt-4 font-bold">Bu qolgan 50% muvaffaqiyat!</p>
+        </div>
+      </div>
+    </div>
+    
+    <!-- 4. JAMOA ETIKASI -->
+    <div class="slide-card" id="slide4">
+      <h1 class="text-3xl md:text-5xl font-bold text-center mb-8 text-blue-600">JAMOADA ISHLASH 🤝</h1>
+      
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6 h-full pb-20 overflow-y-auto px-4">
+        
+        <div onclick="showModal('Hurmat', 'Sherigingiz gapirayotganda, uning gapini bo\'lmang. Har bir fikr muhim!', null)" class="tag-card group">
+          <i class="fas fa-heart text-4xl text-red-500 mb-3"></i>
+          <h3 class="text-xl font-bold text-gray-700">Hurmat</h3>
+          <p class="text-sm text-gray-500 mt-2">Boshqalarni eshitish.</p>
+        </div>
+        
+        <div onclick="showModal('Mas\'uliyat', 'O\'z vazifangizni vaqtida bajaring. Jamoa sizga ishonadi.', null)" class="tag-card group">
+          <i class="fas fa-clock text-4xl text-blue-500 mb-3"></i>
+          <h3 class="text-xl font-bold text-gray-700">Mas'uliyat</h3>
+          <p class="text-sm text-gray-500 mt-2">Vazifani bajarish.</p>
+        </div>
+        
+        <div onclick="showModal('Yordam', 'Agar sherigingiz qiynalayotgan bo\'lsa, unga yordam bering. Lekin uning o\'rniga ishlab qo\'ymang!', null)" class="tag-card group">
+          <i class="fas fa-hands-helping text-4xl text-green-500 mb-3"></i>
+          <h3 class="text-xl font-bold text-gray-700">Yordam</h3>
+          <p class="text-sm text-gray-500 mt-2">Bir-birini qo'llash.</p>
+        </div>
+        
+      </div>
+    </div>
+    
+    <!-- 5. PAIR PROGRAMMING (JUFTLIKDA KODLASH) -->
+    <div class="slide-card" id="slide5">
+      <h1 class="text-3xl md:text-5xl font-bold text-center mb-6 text-pink-500">PAIR PROGRAMMING 💻👯‍♂️</h1>
+      <p class="text-center text-gray-500 mb-8">Bir kishi yozadi, ikkinchisi o'ylaydi.</p>
+      
+      <div class="flex flex-col md:flex-row gap-10 px-4 h-full pb-20 overflow-y-auto items-center justify-center">
+        
+        <div class="w-full md:w-1/3 bg-blue-50 p-6 rounded-2xl border-2 border-blue-200 text-center relative">
+          <div class="absolute -top-4 -left-4 bg-blue-500 text-white w-10 h-10 rounded-full flex items-center justify-center font-bold">1</div>
+          <i class="fas fa-keyboard text-5xl text-blue-500 mb-4"></i>
+          <h3 class="text-2xl font-bold text-gray-700 mb-4">Haydovchi (Driver)</h3>
+          <p class="text-sm text-gray-600">Faqat kod yozadi. Klaviaturada ishlaydi. Sherigining aytganini qiladi.</p>
+        </div>
+        
+        <i class="fas fa-exchange-alt text-4xl text-gray-400 animate__animated animate__pulse animate__infinite"></i>
+        
+        <div class="w-full md:w-1/3 bg-orange-50 p-6 rounded-2xl border-2 border-orange-200 text-center relative">
+          <div class="absolute -top-4 -right-4 bg-orange-500 text-white w-10 h-10 rounded-full flex items-center justify-center font-bold">2</div>
+          <i class="fas fa-map-signs text-5xl text-orange-500 mb-4"></i>
+          <h3 class="text-2xl font-bold text-gray-700 mb-4">Navigator</h3>
+          <p class="text-sm text-gray-600">Yo'l ko'rsatadi. Xatolarni tekshiradi va g'oya beradi.</p>
+        </div>
+        
+      </div>
+      <p class="text-center mt-4 text-gray-500 font-bold">Har 15 daqiqada rollar almashadi!</p>
+    </div>
+    
+    <!-- 6. NETWORKING O'YINI -->
+    <div class="slide-card" id="slide6">
+      <h1 class="text-3xl md:text-5xl font-bold text-center mb-6 text-teal-600">NETWORKING O'YINI 🕸️</h1>
+      <p class="text-center text-gray-500 mb-6">Yangi do'stlar topish vaqti!</p>
+      
+      <div class="flex flex-col items-center justify-center h-full pb-20 px-4">
+        <div class="bg-white p-8 rounded-3xl shadow-xl border-t-8 border-teal-500 max-w-2xl text-center">
+          <h3 class="text-2xl font-bold text-gray-700 mb-4">Savol-Javob Mashqi</h3>
+          <p class="text-lg text-gray-600 mb-6">Yoningizdagi sherigingizga shu 3 ta savolni bering:</p>
+          <div class="text-left space-y-4 bg-gray-50 p-6 rounded-xl">
+            <p class="flex items-center"><span class="bg-teal-500 text-white w-6 h-6 rounded-full flex items-center justify-center mr-3 text-sm">1</span> Isming nima va qayerdan kelgansan?</p>
+            <p class="flex items-center"><span class="bg-teal-500 text-white w-6 h-6 rounded-full flex items-center justify-center mr-3 text-sm">2</span> Agar super kuching bo'lsa, nima qilarding?</p>
+            <p class="flex items-center"><span class="bg-teal-500 text-white w-6 h-6 rounded-full flex items-center justify-center mr-3 text-sm">3</span> Kelajakda qanday sayt yaratmoqchisan?</p>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <!-- 7. AMALIYOT: LOYIHA TAQDIMOTI -->
+    <div class="slide-card" id="slide7">
+      <h1 class="text-3xl md:text-5xl font-bold text-center mb-6 text-orange-600">AMALIYOT: PITCHING 🎤</h1>
+      <h2 class="text-xl md:text-2xl text-center text-gray-500 mb-8">Loyihangizni sotishni o'rganing!</h2>
+      
+      <div class="flex flex-col md:flex-row gap-8 h-full pb-20 overflow-y-auto px-4">
+        <div class="w-full md:w-1/2 space-y-4">
+          <div class="bg-white p-4 rounded-xl shadow border-l-4 border-orange-500">
+            <h3 class="font-bold text-gray-700">1. Salomlashish</h3>
+            <p class="text-sm text-gray-500">"Assalomu alaykum, mening ismim..."</p>
+          </div>
+          <div class="bg-white p-4 rounded-xl shadow border-l-4 border-orange-500">
+            <h3 class="font-bold text-gray-700">2. Muammo</h3>
+            <p class="text-sm text-gray-500">"Ko'pchilik odamlar [muammo] bilan qiynaladi..."</p>
+          </div>
+          <div class="bg-white p-4 rounded-xl shadow border-l-4 border-orange-500">
+            <h3 class="font-bold text-gray-700">3. Yechim (Mening Saytim)</h3>
+            <p class="text-sm text-gray-500">"Mening saytim orqali ular [yechim] qila oladilar."</p>
+          </div>
+        </div>
+        
+        <div class="w-full md:w-1/2 bg-orange-50 p-6 rounded-xl border-2 border-orange-200 shadow-lg flex flex-col items-center justify-center text-center">
+          <i class="fas fa-microphone-alt text-6xl text-orange-500 mb-4 animate__animated animate__pulse animate__infinite"></i>
+          <h3 class="text-2xl font-bold text-gray-800">Sahnaga Chiqing!</h3>
+          <p class="text-gray-600 mt-2">Hozir har biringiz o'z g'oyangizni 1 daqiqa ichida gapirib berasiz.</p>
+          <p class="text-sm text-red-500 mt-4 font-bold">Qo'rqmang! Biz bir jamoamiz!</p>
+        </div>
+      </div>
+    </div>
+    
+    <!-- 8. UYGA VAZIFA -->
+    <div class="slide-card" id="slide8">
+      <div class="flex flex-col items-center justify-center h-full text-center pb-20">
+        <i class="fas fa-tasks text-8xl text-purple-500 mb-6 animate__animated animate__bounceIn"></i>
+        <h1 class="text-4xl md:text-6xl font-black mb-6 text-[#2d3436]">UYGA VAZIFA 🏠</h1>
+        
+        <div class="bg-white p-8 rounded-3xl shadow-xl border-t-8 border-purple-500 w-full max-w-2xl mx-4 text-left">
+          <ul class="space-y-4 text-lg md:text-xl text-gray-700">
+            <li class="flex items-start">
+              <i class="fas fa-pencil-alt text-green-500 mr-4 mt-1"></i>
+              <span><strong>Loyiha Rejasi:</strong> O'z orzuingizdagi saytning qog'ozga chizmasini va tavsifini yozib keling.</span>
+            </li>
+            <li class="flex items-start">
+              <i class="fas fa-user-friends text-blue-500 mr-4 mt-1"></i>
+              <span><strong>Interview:</strong> Ota-onangiz yoki do'stingizga loyihangizni "Taqdimot" qilib, ularning fikrini yozib oling.</span>
+            </li>
+            <li class="flex items-start">
+              <i class="fas fa-keyboard text-purple-500 mr-4 mt-1"></i>
+              <span><strong>TypingClub:</strong> 40-bosqichgacha.</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    
+    <!-- NAVIGATSIYA -->
+    <button class="nav-btn prev-btn" onclick="changeSlide(-1)"><i class="fas fa-arrow-left"></i> Ortga</button>
+    <button class="nav-btn next-btn" onclick="changeSlide(1)">Oldinga <i class="fas fa-arrow-right"></i></button>
+    
+  </div>
+  
+  <script>
+    let currentSlide = 0;
+    const slides = document.querySelectorAll('.slide-card');
+    const progressBar = document.querySelectorAll('.progress-bar');
+    
+    function updateProgressBar() {
+      progressBar.forEach(bar => {
+        let width = ((currentSlide + 1) / slides.length) * 100;
+        bar.style.width = width + '%';
+      });
+    }
+    
+    function changeSlide(dir) {
+      slides[currentSlide].classList.remove('active');
+      currentSlide += dir;
+      if (currentSlide >= slides.length) currentSlide = slides.length - 1;
+      if (currentSlide < 0) currentSlide = 0;
+      slides[currentSlide].classList.add('active');
+      updateProgressBar();
+    }
+    
+    function showModal(title, desc, img) {
+      document.getElementById('modalTitle').innerText = title;
+      document.getElementById('modalDesc').innerText = desc;
+      const imgEl = document.getElementById('modalImg');
+      if(img) {
+        imgEl.src = img;
+        imgEl.classList.remove('hidden');
+      } else {
+        imgEl.classList.add('hidden');
+      }
+      document.getElementById('infoModal').style.display = 'flex';
+    }
+    
+    function closeModal() {
+      document.getElementById('infoModal').style.display = 'none';
+    }
+    
+    document.addEventListener('keydown', (e) => {
+      if(e.key === 'ArrowRight') changeSlide(1);
+      if(e.key === 'ArrowLeft') changeSlide(-1);
+      if(e.key === 'Escape') closeModal();
+    });
+    
+    updateProgressBar();
+  </script>
+  
+</body>
+</html>
